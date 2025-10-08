@@ -8,6 +8,7 @@ import pl.hubertkuch.smsphishingbroker.external.LinkClassifier;
 import pl.hubertkuch.smsphishingbroker.external.models.EvaluateUriPayload;
 import pl.hubertkuch.smsphishingbroker.external.models.EvaluateUriResponse;
 import pl.hubertkuch.smsphishingbroker.external.models.EvaluationScore;
+import pl.hubertkuch.smsphishingbroker.external.models.ThreatType;
 import reactor.core.publisher.Mono;
 
 import java.util.List;
@@ -26,7 +27,12 @@ public class GoogleLinkClassifier implements LinkClassifier {
 
     @Override
     public Mono<List<EvaluationScore>> classify(String link) {
-        var payload = new EvaluateUriPayload(link, configuration.allowScan(), configuration.allowedThreats());
+        return classify(link, this.configuration.allowedThreats());
+    }
+
+    @Override
+    public Mono<List<EvaluationScore>> classify(String link, List<ThreatType> threatTypes) {
+        var payload = new EvaluateUriPayload(link, configuration.allowScan(), threatTypes);
 
         return webClient.post()
                 .uri(uriBuilder -> uriBuilder.queryParam("key", configuration.apiKey()).build())
