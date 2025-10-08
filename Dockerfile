@@ -14,7 +14,7 @@ FROM amazoncorretto:17-alpine
 WORKDIR /app
 
 # Copy built assets
-COPY --from=builder /app/build/libs/sms-*.jar /app/app.jar
+COPY --from=builder /app/build/libs/smsMessage-*.jar /app/app.jar
 
 # Copy startup files
 COPY ./entrypoint.sh /app/
