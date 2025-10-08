@@ -47,12 +47,16 @@ public class SmsGateState {
         return new PhoneNumber(this.phoneNumber);
     }
 
-    public void enable() {
+    public SmsGateState enable() {
         this.state = GateState.ENABLED;
+
+        return this;
     }
 
-    public void disable() {
+    public SmsGateState disable() {
         this.state = GateState.DISABLED;
+
+        return this;
     }
 
 }

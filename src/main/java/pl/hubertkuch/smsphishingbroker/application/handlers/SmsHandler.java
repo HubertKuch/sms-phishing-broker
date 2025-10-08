@@ -56,23 +56,28 @@ public class SmsHandler {
      * Example: POST /api/sms/command?sender=48700800999&command=START
      */
     public Mono<ServerResponse> handleCommand(ServerRequest request) {
-        String sender = request.queryParam("sender").orElseThrow(() -> new IllegalArgumentException("Missing 'sender' parameter"));
-        String command = request.queryParam("command").orElseThrow(() -> new IllegalArgumentException("Missing 'command' parameter"));
+        // Extract query parameters safely
+        String sender = request.queryParam("sender")
+                .orElseThrow(() -> new IllegalArgumentException("Missing 'sender' parameter"));
+        String command = request.queryParam("command")
+                .orElseThrow(() -> new IllegalArgumentException("Missing 'command' parameter"));
 
         return smsGateService.handleCommand(new PhoneNumber(sender), command)
-                .map(state -> {
+                // Map domain result to response DTO
+                .map(commandResult -> {
                     log.info("Processed command '{}' for {}", command, sender);
-
-                    return new GateCommandResult(command.toUpperCase(), state.name());
+                    return new GateCommandResult(command.toUpperCase(), commandResult.result());
                 })
                 .flatMap(result -> ServerResponse.ok().bodyValue(result))
-                .onErrorResume(e -> {
-                    log.error("Failed to process command {} for {}", command, sender, e);
-
+                .onErrorResume(IllegalArgumentException.class, e -> {
+                    log.warn("Validation failed for command '{}' from {}", command, sender, e);
                     GateCommandResult errorResult = new GateCommandResult(command.toUpperCase(), "ERROR");
-
+                    return ServerResponse.badRequest().bodyValue(errorResult);
+                })
+                .onErrorResume(e -> {
+                    log.error("Unexpected error processing command '{}' for {}", command, sender, e);
+                    GateCommandResult errorResult = new GateCommandResult(command.toUpperCase(), "ERROR");
                     return ServerResponse.badRequest().bodyValue(errorResult);
                 });
     }
-
 }

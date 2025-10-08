@@ -3,6 +3,9 @@ package pl.hubertkuch.smsphishingbroker.service;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import pl.hubertkuch.smsphishingbroker.commands.SmsCommandHandler;
+import pl.hubertkuch.smsphishingbroker.commands.SmsCommandRegistry;
+import pl.hubertkuch.smsphishingbroker.commands.SmsCommandResult;
 import pl.hubertkuch.smsphishingbroker.entities.SmsGateState;
 import pl.hubertkuch.smsphishingbroker.entities.vo.GateState;
 import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
@@ -13,10 +16,12 @@ import reactor.core.publisher.Mono;
 public class SmsGateService {
 
     private static final Logger log = LoggerFactory.getLogger(SmsGateService.class);
+    private final SmsCommandRegistry commandRegistry;
 
     private final SmsGateStateRepository repository;
 
-    public SmsGateService(SmsGateStateRepository repository) {
+    public SmsGateService(SmsCommandRegistry commandRegistry, SmsGateStateRepository repository) {
+        this.commandRegistry = commandRegistry;
         this.repository = repository;
     }
 
@@ -25,21 +30,14 @@ public class SmsGateService {
      * START -> ENABLED
      * STOP  -> DISABLED
      */
-    public Mono<GateState> handleCommand(PhoneNumber phoneNumber, String command) {
-        GateState desiredState = parseCommand(command);
+    public Mono<SmsCommandResult> handleCommand(PhoneNumber sender, String command) {
+        SmsCommandHandler handler = commandRegistry.getHandler(command);
 
-        return repository.findById(phoneNumber.value())
-                .defaultIfEmpty(new SmsGateState(phoneNumber.value(), invert(desiredState)))
-                .flatMap(state -> {
-                    if (state.getState() == desiredState) {
-                        log.debug("Gate already {} for {}", desiredState, phoneNumber);
-                        return Mono.just(desiredState);
-                    }
-                    state.setState(desiredState);
-                    return repository.save(state)
-                            .doOnSuccess(s -> log.info("Gate {} for {}", desiredState, phoneNumber))
-                            .map(SmsGateState::getState);
-                });
+        if (handler == null) {
+            return Mono.error(new IllegalArgumentException("Unknown command: " + command));
+        }
+
+        return handler.handle(sender);
     }
 
     /**
@@ -61,8 +59,15 @@ public class SmsGateService {
         };
     }
 
-    // Utility: inverse state (used for default placeholder)
     private GateState invert(GateState state) {
         return state == GateState.ENABLED ? GateState.DISABLED : GateState.ENABLED;
+    }
+
+    public Mono<SmsGateState> enableGate(PhoneNumber sender) {
+        return repository.findById(sender.value()).map(SmsGateState::enable);
+    }
+
+    public Mono<SmsGateState> disableGate(PhoneNumber sender) {
+        return repository.findById(sender.value()).map(SmsGateState::disable);
     }
 }
