@@ -1,0 +1,17 @@
+spring:
+  application:
+    name: sms-phishing-broker
+  docker:
+    compose:
+      enabled: true
+server:
+  port: 8080
+
+google-apis:
+  allow-scan: true
+  api-key: test
+  allowed-threats:
+    - malware
+    - social_engineering
+    - threat_type_unspecified
+    - unwanted_software
