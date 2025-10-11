@@ -1,3 +1,9 @@
 #!/bin/sh
 
-java -jar /app/app.jar
+if [ -f .env ]; then
+  set -a
+  . ./.env
+  set +a
+fi
+
+exec java -jar /app/app.jar

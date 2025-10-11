@@ -4,12 +4,18 @@ spring:
   docker:
     compose:
       enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+
 server:
   port: 8080
 
 google-apis:
   allow-scan: true
-  api-key: test
+  api-key: ${GOOGLE_API_KEY}
   allowed-threats:
     - malware
     - social_engineering
