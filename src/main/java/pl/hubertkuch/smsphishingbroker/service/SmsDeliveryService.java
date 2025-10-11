@@ -52,6 +52,6 @@ public class SmsDeliveryService {
      * Determine if SMS is safe based on LinkEvaluation list.
      */
     private boolean isSafe(List<LinkEvaluation> evaluations) {
-        return evaluations.stream().allMatch(phishingService::isPhishing);
+        return evaluations.stream().noneMatch(phishingService::isPhishing);
     }
 }

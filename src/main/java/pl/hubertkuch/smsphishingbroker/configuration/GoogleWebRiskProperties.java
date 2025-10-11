@@ -11,9 +11,9 @@ import java.util.List;
 @Validated
 @ConfigurationProperties(prefix = "google-apis")
 public record GoogleWebRiskProperties(
-        @NonNull String apiKey,
-        @NonNull Boolean allowScan,
-        @NonNull List<ThreatType> allowedThreats,
-        @NonNull RiskConfidenceLevel maxAcceptableRisk
-) {
-}
+        String apiKey,
+        boolean allowScan,
+        List<ThreatType> allowedThreats,
+        RiskConfidenceLevel maxAcceptableRisk,
+        String baseUrl
+) {}

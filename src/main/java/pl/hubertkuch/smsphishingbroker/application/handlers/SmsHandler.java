@@ -2,11 +2,11 @@ package pl.hubertkuch.smsphishingbroker.application.handlers;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
-import pl.hubertkuch.smsphishingbroker.entities.vo.GateState;
 import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
 import pl.hubertkuch.smsphishingbroker.service.SmsCommandService;
 import pl.hubertkuch.smsphishingbroker.service.SmsDeliveryService;
@@ -26,47 +26,33 @@ public class SmsHandler {
         this.smsCommandService = smsCommandService;
     }
 
-    public Mono<GateState[]> availableGateStates() {
-        return Mono.just(GateState.values());
-    }
-
-    public record SmsProcessingResult(Boolean delivered, String reason
-    ) {}
-
-    /**
-     * Handle incoming SMS messages in JSON form.
-     */
     public Mono<ServerResponse> receiveSms(ServerRequest request) {
-        return request.bodyToMono(SmsMessage.class).flatMap(smsDeliveryService::processSms).map(delivered -> {
-            String reason = delivered ? "SMS delivered successfully" : "Blocked due to phishing risk";
-            return new SmsProcessingResult(delivered, reason);
-        }).flatMap(result -> ServerResponse.ok().contentType(MediaType.APPLICATION_JSON).bodyValue(result));
+        return request.bodyToMono(SmsMessage.class)
+                .flatMap(smsDeliveryService::processSms)
+                .flatMap(delivered -> {
+                    if (delivered) {
+                        return ServerResponse.ok().build();
+                    } else {
+                        return ServerResponse.status(HttpStatus.FORBIDDEN).build();
+                    }
+                });
     }
 
-    public record GateCommandResult(
-            String command,
-            String state
-    ) {}
+    public record SmsCommandRequest(String from, String content) {}
 
-    /**
-     * Handle gate control commands.
-     * Example: POST /api/sms/command?sender=48700800999&command=START
-     */
+    public record GateCommandResult(String command, String state) {}
+
     public Mono<ServerResponse> handleCommand(ServerRequest request) {
-        return Mono.just(request).flatMap(req -> {
-                    var sender = req.queryParam("sender").orElse(null);
-                    var command = req.queryParam("command").orElse(null);
-                    log.info("Handling command {} for {}", command, sender);
-
-                    if (sender == null || command == null) {
-                        return Mono.error(new IllegalArgumentException("Missing 'sender' or 'command' parameter"));
-                    }
-
-                    return smsCommandService.handleCommand(new PhoneNumber(sender), command).map(savedState -> {
-                        log.info("Processed command '{}' for {}", command, sender);
-                        return new GateCommandResult(command.toUpperCase(), savedState.result());
-                    });
-                }).flatMap(result -> ServerResponse.ok().contentType(MediaType.APPLICATION_JSON).bodyValue(result))
+        return request.bodyToMono(SmsCommandRequest.class)
+                .flatMap(commandRequest -> {
+                    log.info("Handling command {} for {}", commandRequest.content(), commandRequest.from());
+                    return smsCommandService.handleCommand(new PhoneNumber(commandRequest.from()), commandRequest.content())
+                            .map(savedState -> {
+                                log.info("Processed command '{}' for {}", commandRequest.content(), commandRequest.from());
+                                return new GateCommandResult(commandRequest.content().toUpperCase(), savedState.result());
+                            });
+                })
+                .flatMap(result -> ServerResponse.ok().contentType(MediaType.APPLICATION_JSON).bodyValue(result))
                 .onErrorResume(IllegalArgumentException.class, e -> {
                     log.warn("Bad request during command handling: {}", e.getMessage());
                     var errorResult = new GateCommandResult("UNKNOWN", "ERROR: " + e.getMessage());
@@ -75,7 +61,7 @@ public class SmsHandler {
                 .onErrorResume(e -> {
                     log.error("Unexpected error during command handling", e);
                     var errorResult = new GateCommandResult("UNKNOWN", "INTERNAL_SERVER_ERROR");
-                    return ServerResponse.status(500).contentType(MediaType.APPLICATION_JSON).bodyValue(errorResult);
+                    return ServerResponse.status(HttpStatus.INTERNAL_SERVER_ERROR).contentType(MediaType.APPLICATION_JSON).bodyValue(errorResult);
                 });
     }
 }

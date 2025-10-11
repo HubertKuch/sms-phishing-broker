@@ -15,14 +15,12 @@ import java.util.List;
 
 @Service
 public class GoogleLinkClassifier implements LinkClassifier {
-    private static final String BASE_URL = "https://webrisk.googleapis.com/v1eap1:evaluateUri";
-
     private final WebClient webClient;
     private final GoogleWebRiskProperties configuration;
 
     public GoogleLinkClassifier(GoogleWebRiskProperties configuration, WebClient.Builder webClientBuilder) {
         this.configuration = configuration;
-        this.webClient = webClientBuilder.baseUrl(BASE_URL).build();
+        this.webClient = webClientBuilder.baseUrl(configuration.baseUrl()).build();
     }
 
     @Override
@@ -35,7 +33,7 @@ public class GoogleLinkClassifier implements LinkClassifier {
         var payload = new EvaluateUriPayload(link, configuration.allowScan(), threatTypes);
 
         return webClient.post()
-                .uri(uriBuilder -> uriBuilder.queryParam("key", configuration.apiKey()).build())
+                .uri(uriBuilder -> uriBuilder.path("/v1eap1:evaluateUri").queryParam("key", configuration.apiKey()).build())
                 .contentType(MediaType.APPLICATION_JSON)
                 .accept(MediaType.APPLICATION_JSON)
                 .bodyValue(payload)
