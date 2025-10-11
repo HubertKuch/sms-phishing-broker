@@ -1,0 +1,114 @@
+###
+### Tests for the receiveSms Handler
+###
+
+# Test Case 1: A normal SMS that should be delivered successfully.
+POST http://localhost:8080/api/sms/receive
+Content-Type: application/json
+
+{
+  "sender": "48123456789",
+  "recipient": "48987654321",
+  "content": "Hello Hubert, this is a test message regarding our meeting tomorrow."
+}
+
+> {%
+    client.test("Request should be successful", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+    client.test("Response should be JSON", function() {
+        const contentType = response.contentType.mimeType;
+        client.assert(contentType === "application/json", "Expected application/json but got " + contentType);
+    });
+    client.test("SMS should be marked as delivered", function() {
+        client.assert(response.body.delivered === true, "The 'delivered' field should be true");
+    });
+%}
+
+###
+
+# Test Case 2: A suspicious SMS that should be blocked by your service.
+POST http://localhost:8080/api/sms/receive
+Content-Type: application/json
+
+{
+  "sender": "48555666777",
+  "recipient": "48987654321",
+  "content": "URGENT: Your package is delayed. Please confirm your details here to avoid fees: http://suspicious-link.com/confirm"
+}
+
+> {%
+    client.test("Request should be successful", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+    client.test("SMS should be marked as not delivered", function() {
+        client.assert(response.body.delivered === false, "The 'delivered' field should be false");
+        client.assert(response.body.reason.includes("Blocked"), "Reason should indicate the message was blocked");
+    });
+%}
+
+
+###
+### Tests for the handleCommand Handler
+###
+
+# Test Case 3: A successful START command.
+POST http://localhost:8080/api/sms/command?sender=48700800999&command=START
+
+> {%
+    client.test("Request should be successful", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+    client.test("Response should be JSON", function() {
+        const contentType = response.contentType.mimeType;
+        client.assert(contentType === "application/json", "Expected application/json but got " + contentType);
+    });
+    client.test("Command should be START and state should be ENABLED", function() {
+        client.assert(response.body.command === "START", "Command in response should be START");
+        client.assert(response.body.state === "ENABLED", "State in response should be ENABLED");
+    });
+%}
+
+###
+
+# Test Case 4: A successful STOP command.
+POST http://localhost:8080/api/sms/command?sender=48700800999&command=STOP
+
+> {%
+    client.test("Request should be successful", function() {
+        client.assert(response.status === 200, "Response status is not 200");
+    });
+    client.test("Command should be STOP and state should be DISABLED", function() {
+        client.assert(response.body.command === "STOP", "Command in response should be STOP");
+        client.assert(response.body.state === "DISABLED", "State in response should be DISABLED");
+    });
+%}
+
+###
+
+# Test Case 5: An error case where the 'sender' parameter is missing.
+POST http://localhost:8080/api/sms/command?command=START
+
+> {%
+    client.test("Request should fail with Bad Request", function() {
+        client.assert(response.status === 400, "Response status is not 400 for missing sender");
+    });
+    client.test("Response should contain an error message", function() {
+        client.assert(response.body.state.includes("ERROR"), "State should indicate an error");
+    });
+%}
+
+###
+
+# Test Case 6: An error case where the 'command' parameter is missing.
+POST http://localhost:8080/api/sms/command?sender=48111222333
+
+> {%
+    client.test("Request should fail with Bad Request", function() {
+        client.assert(response.status === 400, "Response status is not 400 for missing command");
+    });
+    client.test("Response should contain an error message", function() {
+        client.assert(response.body.state.includes("ERROR"), "State should indicate an error");
+    });
+%}
+

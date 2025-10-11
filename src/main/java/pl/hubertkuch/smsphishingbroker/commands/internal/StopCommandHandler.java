@@ -23,6 +23,7 @@ public class StopCommandHandler implements SmsCommandHandler {
 
     @Override
     public Mono<SmsCommandResult> handle(PhoneNumber sender) {
+        log.info("Handling stop for {}", sender.value());
         return gateService.disableGate(sender)
                 .map(smsGateState -> SmsCommandResult.ok())
                 .onErrorResume(throwable -> {
