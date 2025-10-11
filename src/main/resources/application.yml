@@ -1,4 +1,10 @@
 spring:
+  flyway:
+    url: jdbc:postgresql://localhost:5432/${POSTGES_DB:mydatabase}
+    user: ${POSTGRES_USER:myuser}
+    password: ${POSTGRES_PASSWORD:mysecretpassword}
+    enabled: true
+    baseline-on-migrate: on
   application:
     name: sms-phishing-broker
   docker:
@@ -8,8 +14,9 @@ spring:
     url: ${SPRING_DATASOURCE_URL}
     username: ${SPRING_DATASOURCE_USERNAME}
     password: ${SPRING_DATASOURCE_PASSWORD}
-    driver-class-name: org.postgresql.Driver
-
+  sql:
+    init:
+      mode: always
 server:
   port: 8080
 

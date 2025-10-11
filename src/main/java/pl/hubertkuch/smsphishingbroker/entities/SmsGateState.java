@@ -3,25 +3,21 @@ package pl.hubertkuch.smsphishingbroker.entities;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.relational.core.mapping.Table;
 import pl.hubertkuch.smsphishingbroker.entities.vo.GateState;
-import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
 
 @Table(name = "sms_gate_state")
-public class SmsGateState {
+public final class SmsGateState {
 
     @Id
-    private String phoneNumber;
-    private GateState state;
+    private final String phoneNumber;
+    private final GateState state;
 
-    protected SmsGateState() { }
-
-    public SmsGateState(String phoneNumber, GateState enabled) {
+    public SmsGateState(String phoneNumber, GateState state) {
         this.phoneNumber = phoneNumber;
-        this.state = enabled;
+        this.state = state;
     }
 
-    // accessors
-
-    public String getPhoneNumberValue() {
+    // --- Accessors ---
+    public String getPhoneNumber() {
         return phoneNumber;
     }
 
@@ -29,29 +25,17 @@ public class SmsGateState {
         return state;
     }
 
-    public void setState(GateState state) {
-        this.state = state;
-    }
+    // --- Business Logic (returns a new instance) ---
 
-    public void setPhoneNumber(String phoneNumber) {
-        this.phoneNumber = phoneNumber;
-    }
-
-    //  convenience methods
-    public PhoneNumber getPhoneNumber() {
-        return new PhoneNumber(this.phoneNumber);
+    public SmsGateState withState(GateState newState) {
+        return new SmsGateState(this.phoneNumber, newState);
     }
 
     public SmsGateState enable() {
-        this.state = GateState.ENABLED;
-
-        return this;
+        return withState(GateState.ENABLED);
     }
 
     public SmsGateState disable() {
-        this.state = GateState.DISABLED;
-
-        return this;
+        return withState(GateState.DISABLED);
     }
-
 }
