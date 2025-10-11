@@ -3,14 +3,12 @@ package pl.hubertkuch.smsphishingbroker.application.handlers;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
-import org.springframework.web.bind.annotation.*;
 import org.springframework.web.reactive.function.server.ServerRequest;
 import org.springframework.web.reactive.function.server.ServerResponse;
-import pl.hubertkuch.smsphishingbroker.entities.SmsGateState;
 import pl.hubertkuch.smsphishingbroker.entities.vo.GateState;
 import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
 import pl.hubertkuch.smsphishingbroker.service.SmsDeliveryService;
-import pl.hubertkuch.smsphishingbroker.service.SmsGateService;
+import pl.hubertkuch.smsphishingbroker.service.SmsCommandService;
 import pl.hubertkuch.smsphishingbroker.sms.SmsMessage;
 import reactor.core.publisher.Mono;
 
@@ -20,11 +18,11 @@ public class SmsHandler {
     private static final Logger log = LoggerFactory.getLogger(SmsHandler.class);
 
     private final SmsDeliveryService smsDeliveryService;
-    private final SmsGateService smsGateService;
+    private final SmsCommandService smsCommandService;
 
-    public SmsHandler(SmsDeliveryService smsDeliveryService, SmsGateService smsGateService) {
+    public SmsHandler(SmsDeliveryService smsDeliveryService, SmsCommandService smsCommandService) {
         this.smsDeliveryService = smsDeliveryService;
-        this.smsGateService = smsGateService;
+        this.smsCommandService = smsCommandService;
     }
 
     public Mono<GateState[]> availableGateStates() {
@@ -62,7 +60,7 @@ public class SmsHandler {
         String command = request.queryParam("command")
                 .orElseThrow(() -> new IllegalArgumentException("Missing 'command' parameter"));
 
-        return smsGateService.handleCommand(new PhoneNumber(sender), command)
+        return smsCommandService.handleCommand(new PhoneNumber(sender), command)
                 // Map domain result to response DTO
                 .map(commandResult -> {
                     log.info("Processed command '{}' for {}", command, sender);

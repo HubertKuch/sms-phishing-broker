@@ -19,17 +19,18 @@ repositories {
 }
 
 dependencies {
-    // reactive
-    testImplementation 'io.projectreactor:reactor-test'
+    // Blocking persistence
+    implementation 'org.springframework.boot:spring-boot-starter-data-r2dbc'
+    runtimeOnly 'org.postgresql:r2dbc-postgresql'
 
-    // spring
+    // Reactive web
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+    // Common Spring Boot dependencies
     implementation 'org.springframework.boot:spring-boot-configuration-processor'
     developmentOnly 'org.springframework.boot:spring-boot-devtools'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
     runtimeOnly 'org.springframework.boot:spring-boot-docker-compose'
-
-    // tests
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
     testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 

@@ -1,20 +1,15 @@
 package pl.hubertkuch.smsphishingbroker.entities;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.EnumType;
-import jakarta.persistence.Enumerated;
-import jakarta.persistence.Table;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.relational.core.mapping.Table;
 import pl.hubertkuch.smsphishingbroker.entities.vo.GateState;
 import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
 
-@Entity
 @Table(name = "sms_gate_state")
 public class SmsGateState {
 
     @Id
     private String phoneNumber;
-    @Enumerated(EnumType.STRING)
     private GateState state;
 
     protected SmsGateState() { }

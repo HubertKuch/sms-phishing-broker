@@ -6,7 +6,6 @@ import org.springframework.stereotype.Component;
 import pl.hubertkuch.smsphishingbroker.annotations.SmsCommand;
 import pl.hubertkuch.smsphishingbroker.commands.SmsCommandHandler;
 import pl.hubertkuch.smsphishingbroker.commands.SmsCommandResult;
-import pl.hubertkuch.smsphishingbroker.entities.SmsGateState;
 import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
 import pl.hubertkuch.smsphishingbroker.service.SmsGateService;
 import reactor.core.publisher.Mono;
@@ -15,7 +14,7 @@ import reactor.core.publisher.Mono;
 @SmsCommand(identifier = "STOP")
 public class StopCommandHandler implements SmsCommandHandler {
 
-    private static final Logger log = LoggerFactory.getLogger(StartCommandHandler.class);
+    private static final Logger log = LoggerFactory.getLogger(StopCommandHandler.class);
     private final SmsGateService gateService;
 
     public StopCommandHandler(SmsGateService gateService) {
@@ -24,8 +23,7 @@ public class StopCommandHandler implements SmsCommandHandler {
 
     @Override
     public Mono<SmsCommandResult> handle(PhoneNumber sender) {
-        return gateService.enableGate(sender)
-                .map(SmsGateState::disable)
+        return gateService.disableGate(sender)
                 .map(smsGateState -> SmsCommandResult.ok())
                 .onErrorResume(throwable -> {
                     log.error("Error while trying to start sms", throwable);
