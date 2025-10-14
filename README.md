@@ -22,7 +22,7 @@ classification. The application can be managed via SMS commands to enable or dis
 - Extracts URLs from the message content.
 - Classifies extracted URLs using the Google Web Risk API.
 - Blocks messages containing malicious links.
-- Manages gate status (ENABLED/DISABLED) per phone number.
+- Manages gate status (`ENABLED`/`DISABLED`) per phone number.
 - Control the gate via SMS commands (`START`, `STOP`).
 - Uses a PostgreSQL database to store the gate state.
 - Reactive stack using Spring WebFlux and R2DBC.
