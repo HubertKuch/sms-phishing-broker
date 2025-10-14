@@ -6,7 +6,7 @@ import org.springframework.stereotype.Service;
 import pl.hubertkuch.smsphishingbroker.configuration.GoogleWebRiskProperties;
 import pl.hubertkuch.smsphishingbroker.entities.vo.Link;
 import pl.hubertkuch.smsphishingbroker.external.LinkClassifier;
-import pl.hubertkuch.smsphishingbroker.external.models.RiskConfidenceLevel;
+import pl.hubertkuch.smsphishingbroker.external.models.EvaluationScore;
 import pl.hubertkuch.smsphishingbroker.sms.SmsMessage;
 import pl.hubertkuch.smsphishingbroker.utils.LinkEvaluation;
 import reactor.core.publisher.Flux;
@@ -21,10 +21,12 @@ public class PhishingDetectionService {
 
     private final LinkClassifier linkClassifier;
     private final GoogleWebRiskProperties configuration;
+    private final LinksService linksService;
 
-    public PhishingDetectionService(LinkClassifier linkClassifier, GoogleWebRiskProperties configuration) {
+    public PhishingDetectionService(LinkClassifier linkClassifier, GoogleWebRiskProperties configuration, LinksService linksService) {
         this.linkClassifier = linkClassifier;
         this.configuration = configuration;
+        this.linksService = linksService;
     }
 
     /**
@@ -50,13 +52,23 @@ public class PhishingDetectionService {
     }
 
     private Mono<LinkEvaluation> evaluateUrl(Link url) {
-        return linkClassifier.classify(url)
-            .map(scores -> new LinkEvaluation(url, scores))
-            .onErrorResume(e -> {
-                log.warn("Failed to evaluate URL {}: {}", url, e.toString());
-
-                return Mono.just(new LinkEvaluation(url, List.of())); // fail-safe
-            });
+        return linksService.getCachedAction(url)
+                .map(cachedAction -> {
+                    log.info("Found cached evaluation for link: {}", url);
+                    EvaluationScore score = new EvaluationScore(null, cachedAction.getRiskConfidenceLevel());
+                    return new LinkEvaluation(url, List.of(score));
+                })
+                .switchIfEmpty(
+                        linkClassifier.classify(url)
+                                .flatMap(scores -> {
+                                    LinkEvaluation eval = new LinkEvaluation(url, scores);
+                                    return linksService.cacheEvaluation(eval).thenReturn(eval);
+                                })
+                                .onErrorResume(e -> {
+                                    log.warn("Failed to evaluate URL {}: {}", url, e.toString());
+                                    return Mono.just(new LinkEvaluation(url, List.of())); // fail-safe
+                                })
+                );
     }
 
 }

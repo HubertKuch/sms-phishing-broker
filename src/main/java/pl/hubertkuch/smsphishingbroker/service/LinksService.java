@@ -16,13 +16,11 @@ public final class LinksService {
         this.repository = repository;
     }
 
-    public Mono<Boolean> linkAlreadyCached(Link link) {
-        return repository.existsByLinkStartingWith(link);
+    public Mono<LinkAction> getCachedAction(Link link) {
+        return repository.findById(link.value());
     }
 
-    public Mono<Void> cacheEvalIfNotCachedAlready(LinkEvaluation eval) {
-        return linkAlreadyCached(eval.link())
-                .filter(cached -> !cached)
-                .flatMap(cached -> repository.save(LinkAction.of(eval)).then());
+    public Mono<LinkAction> cacheEvaluation(LinkEvaluation eval) {
+        return repository.save(LinkAction.of(eval));
     }
 }
