@@ -1,0 +1,32 @@
+spring:
+  flyway:
+    url: jdbc:postgresql://localhost:5432/${POSTGES_DB:mydatabase}
+    user: ${POSTGRES_USER:myuser}
+    password: ${POSTGRES_PASSWORD:mysecretpassword}
+    enabled: true
+    baseline-on-migrate: on
+  application:
+    name: sms-phishing-broker
+  docker:
+    compose:
+      enabled: true
+  datasource:
+    url: ${SPRING_DATASOURCE_URL}
+    username: ${SPRING_DATASOURCE_USERNAME}
+    password: ${SPRING_DATASOURCE_PASSWORD}
+  sql:
+    init:
+      mode: always
+server:
+  port: 8080
+
+google-apis:
+  allow-scan: true
+  api-key: ${GOOGLE_API_KEY}
+  base-url: https://webrisk.googleapis.com
+  allowed-threats:
+    - malware
+    - social_engineering
+    - threat_type_unspecified
+    - unwanted_software
+  max-acceptable-risk: medium

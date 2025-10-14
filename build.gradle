@@ -18,19 +18,36 @@ repositories {
     mavenCentral()
 }
 
+ext {
+    springBootVersion = '3.5.6'
+    springDependencyManagementVersion = '1.1.7'
+    testcontainersVersion = '1.19.7'
+    wiremockVersion = '3.13.1'
+}
+
 dependencies {
-    // reactive
-    testImplementation 'io.projectreactor:reactor-test'
+    // Spring Boot
+    implementation "org.springframework.boot:spring-boot-starter-data-r2dbc"
+    implementation "org.springframework.boot:spring-boot-starter-actuator"
+    implementation "org.springframework.boot:spring-boot-starter-webflux"
+    implementation "org.springframework.boot:spring-boot-configuration-processor"
+    developmentOnly "org.springframework.boot:spring-boot-devtools"
+    runtimeOnly "org.springframework.boot:spring-boot-docker-compose"
 
-    // spring
-    implementation 'org.springframework.boot:spring-boot-starter-webflux'
-    implementation 'org.springframework.boot:spring-boot-configuration-processor'
-    developmentOnly 'org.springframework.boot:spring-boot-devtools'
-    testImplementation 'org.springframework.boot:spring-boot-starter-test'
-    runtimeOnly 'org.springframework.boot:spring-boot-docker-compose'
+    // Database
+    implementation "org.flywaydb:flyway-core"
+    implementation "org.flywaydb:flyway-database-postgresql"
+    runtimeOnly "org.postgresql:postgresql"
+    runtimeOnly "org.postgresql:r2dbc-postgresql"
 
-    // tests
-    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    // Testing
+    testImplementation "org.springframework.boot:spring-boot-starter-test"
+    testImplementation "io.projectreactor:reactor-test"
+    testImplementation "io.r2dbc:r2dbc-h2"
+    testImplementation "org.testcontainers:junit-jupiter:${testcontainersVersion}"
+    testImplementation "org.testcontainers:postgresql:${testcontainersVersion}"
+    testImplementation "org.wiremock:wiremock-jetty12:${wiremockVersion}"
+    testRuntimeOnly "org.junit.platform:junit-platform-launcher"
 }
 
 tasks.named('test') {
