@@ -22,7 +22,7 @@ public final class LinkAction extends DomainEntity {
     }
 
     public static LinkAction of(LinkEvaluation linkEvaluation) {
-        return new LinkAction(new Link(linkEvaluation.link()), true, linkEvaluation.computeConfidence());
+        return new LinkAction(linkEvaluation.link(), true, linkEvaluation.computeConfidence());
     }
 
     private LinkAction(Link link, boolean isNew, RiskConfidenceLevel riskConfidenceLevel) {
@@ -38,5 +38,9 @@ public final class LinkAction extends DomainEntity {
 
     public Link getLink() {
         return new Link(link.value());
+    }
+
+    public Link getHost() {
+        return new Link(link.getHost());
     }
 }

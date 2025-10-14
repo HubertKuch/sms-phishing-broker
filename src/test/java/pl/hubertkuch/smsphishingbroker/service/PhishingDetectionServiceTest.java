@@ -69,7 +69,7 @@ class PhishingDetectionServiceTest {
         StepVerifier.create(result)
                 .assertNext(evaluations -> {
                     assertThat(evaluations).hasSize(1);
-                    assertThat(evaluations.get(0).link()).isEqualTo("http://example.com");
+                    assertThat(evaluations.get(0).link().value()).isEqualTo("http://example.com");
                     assertThat(evaluations.get(0).scores()).hasSize(1);
                     assertThat(evaluations.get(0).scores().get(0).threatType().name()).isEqualTo("MALWARE");
                 })

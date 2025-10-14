@@ -28,4 +28,17 @@ public final class Link implements Serializable {
     public String value() {
         return value;
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (obj instanceof String) {
+            return obj.equals(value);
+        }
+
+        if (obj instanceof Link) {
+            return ((Link) obj).value.equals(value);
+        }
+
+        return false;
+    }
 }

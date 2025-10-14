@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import pl.hubertkuch.smsphishingbroker.configuration.GoogleWebRiskProperties;
+import pl.hubertkuch.smsphishingbroker.entities.vo.Link;
 import pl.hubertkuch.smsphishingbroker.external.LinkClassifier;
 import pl.hubertkuch.smsphishingbroker.external.models.RiskConfidenceLevel;
 import pl.hubertkuch.smsphishingbroker.sms.SmsMessage;
@@ -30,7 +31,8 @@ public class PhishingDetectionService {
      * Evaluate all URLs in the SMS message.
      */
     public Mono<List<LinkEvaluation>> evaluate(SmsMessage smsMessage) {
-        List<String> urls = smsMessage.getLinks();
+        var urls = smsMessage.getLinks();
+
         if (urls.isEmpty()) {
             return Mono.just(List.of());
         }
@@ -47,8 +49,8 @@ public class PhishingDetectionService {
         return confidence.computeScore() > maxAcceptable.computeScore();
     }
 
-    private Mono<LinkEvaluation> evaluateUrl(String url) {
-        return linkClassifier.classify(url.toString())
+    private Mono<LinkEvaluation> evaluateUrl(Link url) {
+        return linkClassifier.classify(url)
             .map(scores -> new LinkEvaluation(url, scores))
             .onErrorResume(e -> {
                 log.warn("Failed to evaluate URL {}: {}", url, e.toString());

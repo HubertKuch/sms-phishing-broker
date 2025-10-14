@@ -4,6 +4,7 @@ import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.reactive.function.client.WebClient;
 import pl.hubertkuch.smsphishingbroker.configuration.GoogleWebRiskProperties;
+import pl.hubertkuch.smsphishingbroker.entities.vo.Link;
 import pl.hubertkuch.smsphishingbroker.external.LinkClassifier;
 import pl.hubertkuch.smsphishingbroker.external.models.EvaluateUriPayload;
 import pl.hubertkuch.smsphishingbroker.external.models.EvaluateUriResponse;
@@ -24,13 +25,13 @@ public class GoogleLinkClassifier implements LinkClassifier {
     }
 
     @Override
-    public Mono<List<EvaluationScore>> classify(String link) {
+    public Mono<List<EvaluationScore>> classify(Link link) {
         return classify(link, this.configuration.allowedThreats());
     }
 
     @Override
-    public Mono<List<EvaluationScore>> classify(String link, List<ThreatType> threatTypes) {
-        var payload = new EvaluateUriPayload(link, configuration.allowScan(), threatTypes);
+    public Mono<List<EvaluationScore>> classify(Link link, List<ThreatType> threatTypes) {
+        var payload = new EvaluateUriPayload(link.value(), configuration.allowScan(), threatTypes);
 
         return webClient.post()
                 .uri(uriBuilder -> uriBuilder.path("/v1eap1:evaluateUri").queryParam("key", configuration.apiKey()).build())
