@@ -43,52 +43,6 @@ The application follows a layered architecture pattern, separating concerns and 
     -   `GoogleLinkClassifier`: An implementation of the `LinkClassifier` interface that uses the Google Web Risk API to check for malicious links.
     -   **Configuration:** Spring configurations, R2DBC setup, and Flyway database migrations.
 
-## Custom SMS Commands
-
-The application uses the `@SmsCommand` annotation to automatically register new SMS command handlers. To create a new command, you need to create a class that implements the `SmsCommandHandler` interface and annotate it with `@SmsCommand`.
-
-### Example: `STATUS` Command
-
-Here is an example of how you could implement a `STATUS` command to check the current state of the phishing gate.
-
-1.  **Create the command handler:**
-
-    ```java
-    package pl.hubertkuch.smsphishingbroker.commands.internal;
-
-    import org.springframework.stereotype.Component;
-    import pl.hubertkuch.smsphishingbroker.annotations.SmsCommand;
-    import pl.hubertkuch.smsphishingbroker.commands.SmsCommandHandler;
-    import pl.hubertkuch.smsphishingbroker.commands.SmsCommandResult;
-    import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
-    import pl.hubertkuch.smsphishingbroker.service.SmsGateService;
-    import reactor.core.publisher.Mono;
-
-    @Component
-    @SmsCommand(identifier = "STATUS")
-    public class StatusCommandHandler implements SmsCommandHandler {
-
-        private final SmsGateService gateService;
-
-        public StatusCommandHandler(SmsGateService gateService) {
-            this.gateService = gateService;
-        }
-
-        @Override
-        public Mono<SmsCommandResult> handle(PhoneNumber sender) {
-            return gateService.getGateState(sender)
-                .map(state -> SmsCommandResult.ok("Gate status: " + state.getState()))
-                .onErrorResume(throwable -> Mono.just(SmsCommandResult.bad(throwable.getMessage())));
-        }
-    }
-    ```
-
-2.  **How it works:**
-    -   The `@Component` annotation makes the class a Spring bean.
-    -   The `@SmsCommand(identifier = "STATUS")` annotation registers this class as a handler for the `STATUS` command.
-    -   The `SmsCommandService` will automatically discover this handler on startup.
-    -   When an SMS with the content `STATUS` is received at the `/api/sms/command` endpoint, this handler will be invoked.
-
 ## Technologies Used
 
 -   **Backend:** Java 17, Spring Boot 3
@@ -197,6 +151,52 @@ To run the unit and integration tests, use the following Gradle command:
 ```
 
 API tests are defined in `tests/api-tests.http`. You can run these tests using an IDE with an HTTP client plugin (like IntelliJ IDEA or VS Code with the REST Client extension).
+
+## Custom SMS Commands
+
+The application uses the `@SmsCommand` annotation to automatically register new SMS command handlers. To create a new command, you need to create a class that implements the `SmsCommandHandler` interface and annotate it with `@SmsCommand`.
+
+### Example: `STATUS` Command
+
+Here is an example of how you could implement a `STATUS` command to check the current state of the phishing gate.
+
+1.  **Create the command handler:**
+
+    ```java
+    package pl.hubertkuch.smsphishingbroker.commands.internal;
+
+    import org.springframework.stereotype.Component;
+    import pl.hubertkuch.smsphishingbroker.annotations.SmsCommand;
+    import pl.hubertkuch.smsphishingbroker.commands.SmsCommandHandler;
+    import pl.hubertkuch.smsphishingbroker.commands.SmsCommandResult;
+    import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
+    import pl.hubertkuch.smsphishingbroker.service.SmsGateService;
+    import reactor.core.publisher.Mono;
+
+    @Component
+    @SmsCommand(identifier = "STATUS")
+    public class StatusCommandHandler implements SmsCommandHandler {
+
+        private final SmsGateService gateService;
+
+        public StatusCommandHandler(SmsGateService gateService) {
+            this.gateService = gateService;
+        }
+
+        @Override
+        public Mono<SmsCommandResult> handle(PhoneNumber sender) {
+            return gateService.getGateState(sender)
+                .map(state -> SmsCommandResult.ok("Gate status: " + state.getState()))
+                .onErrorResume(throwable -> Mono.just(SmsCommandResult.bad(throwable.getMessage())));
+        }
+    }
+    ```
+
+2.  **How it works:**
+    -   The `@Component` annotation makes the class a Spring bean.
+    -   The `@SmsCommand(identifier = "STATUS")` annotation registers this class as a handler for the `STATUS` command.
+    -   The `SmsCommandService` will automatically discover this handler on startup.
+    -   When an SMS with the content `STATUS` is received at the `/api/sms/command` endpoint, this handler will be invoked.
 
 ## License
 
