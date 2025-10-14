@@ -8,6 +8,8 @@ import org.springframework.data.relational.core.mapping.Table;
 import pl.hubertkuch.smsphishingbroker.entities.vo.GateState;
 import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
 
+import java.time.Instant;
+
 @Table(name = "sms_gate_state")
 public final class SmsGateState extends DomainEntity {
 
@@ -17,8 +19,8 @@ public final class SmsGateState extends DomainEntity {
 
     // This constructor is for creating objects from EXISTING database data.
     @PersistenceCreator
-    public SmsGateState(String phoneNumber, GateState state) {
-        super(phoneNumber, false);
+    public SmsGateState(String phoneNumber, GateState state, Instant createdAt) {
+        super(phoneNumber, false, createdAt);
         this.phoneNumber = phoneNumber;
         this.state = state;
     }

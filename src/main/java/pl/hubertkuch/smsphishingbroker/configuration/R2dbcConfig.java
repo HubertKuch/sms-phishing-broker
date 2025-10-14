@@ -7,9 +7,7 @@ import org.springframework.core.convert.converter.Converter;
 import org.springframework.core.type.filter.AnnotationTypeFilter;
 import org.springframework.data.r2dbc.convert.R2dbcCustomConversions;
 import org.springframework.data.r2dbc.dialect.PostgresDialect;
-import pl.hubertkuch.smsphishingbroker.converters.DatabaseEnum;
-import pl.hubertkuch.smsphishingbroker.converters.EnumToStringConverter;
-import pl.hubertkuch.smsphishingbroker.converters.StringToEnumConverter;
+import pl.hubertkuch.smsphishingbroker.converters.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +20,8 @@ public class R2dbcConfig {
     public R2dbcCustomConversions r2dbcCustomConversions() {
         List<Converter<?, ?>> converters = new ArrayList<>();
 
+        converters.add(new LinkToStringConverter());
+        converters.add(new StringToLinkConverter());
         converters.add(new EnumToStringConverter());
 
         String basePackage = this.getClass().getPackage().getName();
