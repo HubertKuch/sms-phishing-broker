@@ -20,6 +20,9 @@ spring:
 server:
   port: 8080
 
+app-internals:
+  links-caching: on
+
 google-apis:
   allow-scan: true
   api-key: ${GOOGLE_API_KEY}
