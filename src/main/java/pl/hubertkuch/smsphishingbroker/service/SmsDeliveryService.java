@@ -18,6 +18,7 @@ public class SmsDeliveryService {
     private final SmsGateService smsGateService;
     private final PhishingDetectionService phishingService;
 
+
     public SmsDeliveryService(SmsGateService smsCommandService, PhishingDetectionService phishingService) {
         this.smsGateService = smsCommandService;
         this.phishingService = phishingService;
