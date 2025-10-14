@@ -1,7 +1,7 @@
 # SMS Phishing Broker
 
 [![Java](https://img.shields.io/badge/Java-17-blue)](https://www.java.com)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-brightgreen)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.6-brightgreen)](https://spring.io/projects/spring-boot)
 [![Gradle](https://img.shields.io/badge/Gradle-8.5-blue)](https://gradle.org)
 [![Tests](https://img.shields.io/badge/tests-passing-brightgreen)](./build/test-results/test/TEST-pl.hubertkuch.smsphishingbroker.SmsMessagePhishingBrokerApplicationTests.xml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
