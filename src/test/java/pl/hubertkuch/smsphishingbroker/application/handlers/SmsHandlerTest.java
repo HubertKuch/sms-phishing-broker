@@ -55,7 +55,7 @@ class SmsHandlerTest {
 
     @Test
     void shouldReturnOkWhenSmsIsSafe() {
-        SmsMessage sms = new SmsMessage("+1", "+2", "message with http://safelink.com");
+        SmsMessage sms = new SmsMessage("+48999999999", "+48999999992", "message with http://safelink.com");
 
         wireMockServer.stubFor(post(urlPathEqualTo("/v1eap1:evaluateUri"))
                 .willReturn(aResponse()
@@ -71,7 +71,7 @@ class SmsHandlerTest {
 
     @Test
     void shouldReturnForbiddenWhenSmsIsPhishing() {
-        SmsMessage sms = new SmsMessage("+1", "+2", "message with http://phishinglink.com");
+        SmsMessage sms = new SmsMessage("+48999999999", "+48999999992", "message with http://phishinglink.com");
 
         wireMockServer.stubFor(post(urlPathEqualTo("/v1eap1:evaluateUri"))
                 .willReturn(aResponse()
@@ -79,7 +79,7 @@ class SmsHandlerTest {
                         .withBody("{\"scores\":[{\"threatType\":\"MALWARE\",\"confidenceLevel\":\"HIGH\"}] }")));
 
         // Enable the gate first
-        SmsHandler.SmsCommandRequest command = new SmsHandler.SmsCommandRequest("+1", "START");
+        SmsHandler.SmsCommandRequest command = new SmsHandler.SmsCommandRequest("+48999999999", "START");
         webTestClient.post().uri("/api/sms/command")
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(BodyInserters.fromValue(command))
@@ -95,7 +95,7 @@ class SmsHandlerTest {
 
     @Test
     void shouldHandleValidCommand() {
-        SmsHandler.SmsCommandRequest command = new SmsHandler.SmsCommandRequest("+1", "START");
+        SmsHandler.SmsCommandRequest command = new SmsHandler.SmsCommandRequest("+48999999999", "START");
 
         webTestClient.post().uri("/api/sms/command")
                 .contentType(MediaType.APPLICATION_JSON)

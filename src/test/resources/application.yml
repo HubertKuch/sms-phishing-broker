@@ -8,3 +8,13 @@ spring:
     url: r2dbc:h2:mem:///testdb
     username: sa
     password: ""
+google-apis:
+  allow-scan: true
+  api-key: ${GOOGLE_API_KEY}
+  base-url: https://webrisk.googleapis.com
+  allowed-threats:
+    - malware
+    - social_engineering
+    - threat_type_unspecified
+    - unwanted_software
+  max-acceptable-risk: medium
