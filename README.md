@@ -4,6 +4,7 @@
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.6-brightgreen)](https://spring.io/projects/spring-boot)
 [![Gradle](https://img.shields.io/badge/Gradle-8.5-blue)](https://gradle.org)
 [![Tests](https://img.shields.io/badge/tests-passing-brightgreen)](./build/test-results/test/TEST-pl.hubertkuch.smsphishingbroker.SmsMessagePhishingBrokerApplicationTests.xml)
+[![Gradle](https://github.com/HubertKuch/sms-phishing-broker/actions/workflows/workflow.yml/badge.svg?branch=main)](https://github.com/HubertKuch/sms-phishing-broker/actions/workflows/workflow.yml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A fully reactive application that acts as a broker for SMS messages, detecting and blocking phishing attempts.
