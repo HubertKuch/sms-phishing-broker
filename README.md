@@ -1,9 +1,10 @@
 # SMS Phishing Broker
 
 [![Java](https://img.shields.io/badge/Java-17-blue)](https://www.java.com)
-[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.2.5-brightgreen)](https://spring.io/projects/spring-boot)
+[![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.6-brightgreen)](https://spring.io/projects/spring-boot)
 [![Gradle](https://img.shields.io/badge/Gradle-8.5-blue)](https://gradle.org)
 [![Tests](https://img.shields.io/badge/tests-passing-brightgreen)](./build/test-results/test/TEST-pl.hubertkuch.smsphishingbroker.SmsMessagePhishingBrokerApplicationTests.xml)
+[![Gradle](https://github.com/HubertKuch/sms-phishing-broker/actions/workflows/workflow.yml/badge.svg?branch=main)](https://github.com/HubertKuch/sms-phishing-broker/actions/workflows/workflow.yml)
 [![License](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
 A fully reactive application that acts as a broker for SMS messages, detecting and blocking phishing attempts.
@@ -22,7 +23,7 @@ classification. The application can be managed via SMS commands to enable or dis
 - Extracts URLs from the message content.
 - Classifies extracted URLs using the Google Web Risk API.
 - Blocks messages containing malicious links.
-- Manages gate status (ENABLED/DISABLED) per phone number.
+- Manages gate status (`ENABLED`/`DISABLED`) per phone number.
 - Control the gate via SMS commands (`START`, `STOP`).
 - Uses a PostgreSQL database to store the gate state.
 - Reactive stack using Spring WebFlux and R2DBC.

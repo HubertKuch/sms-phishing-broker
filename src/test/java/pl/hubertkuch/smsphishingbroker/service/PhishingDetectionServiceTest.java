@@ -6,6 +6,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
@@ -18,12 +19,17 @@ import java.util.List;
 
 import static com.github.tomakehurst.wiremock.client.WireMock.*;
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.when;
 
 @SpringBootTest
 class PhishingDetectionServiceTest {
 
     @Autowired
     private PhishingDetectionService phishingDetectionService;
+
+    @MockBean
+    private LinksService linksService;
 
     static WireMockServer wireMockServer = new WireMockServer(0);
 
@@ -58,6 +64,9 @@ class PhishingDetectionServiceTest {
     void shouldEvaluateSingleLinkInMessage() {
         SmsMessage smsMessage = new SmsMessage("from", "to", "message with http://example.com");
 
+        when(linksService.getCachedAction(any())).thenReturn(Mono.empty());
+        when(linksService.cacheEvaluation(any())).thenAnswer(invocation -> Mono.just(invocation.getArgument(0)));
+
         wireMockServer.stubFor(post(urlPathEqualTo("/v1eap1:evaluateUri"))
                 .withQueryParam("key", equalTo("test-key"))
                 .willReturn(aResponse()
@@ -69,7 +78,7 @@ class PhishingDetectionServiceTest {
         StepVerifier.create(result)
                 .assertNext(evaluations -> {
                     assertThat(evaluations).hasSize(1);
-                    assertThat(evaluations.get(0).link()).isEqualTo("http://example.com");
+                    assertThat(evaluations.get(0).link().value()).isEqualTo("http://example.com");
                     assertThat(evaluations.get(0).scores()).hasSize(1);
                     assertThat(evaluations.get(0).scores().get(0).threatType().name()).isEqualTo("MALWARE");
                 })

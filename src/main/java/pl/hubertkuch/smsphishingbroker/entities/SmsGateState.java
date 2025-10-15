@@ -8,29 +8,28 @@ import org.springframework.data.relational.core.mapping.Table;
 import pl.hubertkuch.smsphishingbroker.entities.vo.GateState;
 import pl.hubertkuch.smsphishingbroker.entities.vo.PhoneNumber;
 
+import java.time.Instant;
+
 @Table(name = "sms_gate_state")
-public final class SmsGateState implements Persistable<String> {
+public final class SmsGateState extends DomainEntity {
 
     @Id
     private final String phoneNumber;
     private final GateState state;
 
-    @Transient
-    private final boolean isNew;
-
     // This constructor is for creating objects from EXISTING database data.
     @PersistenceCreator
-    public SmsGateState(String phoneNumber, GateState state) {
+    public SmsGateState(String phoneNumber, GateState state, Instant createdAt) {
+        super(phoneNumber, false, createdAt);
         this.phoneNumber = phoneNumber;
         this.state = state;
-        this.isNew = false;
     }
 
     // Private constructor for creating NEW entities remains the same
     private SmsGateState(String phoneNumber, GateState state, boolean isNew) {
+        super(phoneNumber, isNew);
         this.phoneNumber = phoneNumber;
         this.state = state;
-        this.isNew = isNew;
     }
 
     // Static factory method for creating a new, default instance
@@ -50,16 +49,4 @@ public final class SmsGateState implements Persistable<String> {
     // --- Accessors ---
     public String getPhoneNumber() { return phoneNumber; }
     public GateState getState() { return state; }
-
-    // --- Persistable Implementation ---
-    @Override
-    public String getId() {
-        return this.phoneNumber;
-    }
-
-    @Override
-    @Transient
-    public boolean isNew() {
-        return this.isNew;
-    }
 }
